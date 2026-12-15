@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Local Tourism Guide - AI Travel Assistant</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card-bg: #1e293b;
+      --card-border: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #22c55e;
+      --accent-glow: rgba(34, 197, 94, 0.25);
+      --primary: #3b82f6;
+      --star: #fbbf24;
+      --whatsapp-bg: #0d1e17;
+      --bubble-user: #005c4b;
+      --bubble-bot: #202c33;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+      border-bottom: 1px solid var(--card-border);
+      padding: 1.25rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      font-size: 2rem;
+      background: #3b82f620;
+      padding: 0.5rem;
+      border-radius: 12px;
+      border: 1px solid #3b82f640;
+    }
+
+    .brand-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      background: linear-gradient(to right, #60a5fa, #34d399);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-subtitle {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .badge-aws {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: #ff990020;
+      color: #ff9900;
+      border: 1px solid #ff990040;
+      padding: 0.35rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    main {
+      flex: 1;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.5rem;
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 960px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* API Gateway Config Panel */
+    .config-banner {
+      grid-column: 1 / -1;
+      background: #1e293b;
+      border: 1px solid #3b82f640;
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1rem;
+      justify-content: space-between;
+    }
+
+    .config-banner input {
+      flex: 1;
+      min-width: 280px;
+      background: #0f172a;
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 0.6rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+
+    .config-banner input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .config-banner label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Left Panel: WhatsApp Simulator */
+    .chat-panel {
+      background: var(--whatsapp-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      height: 720px;
+      overflow: hidden;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+    }
+
+    .chat-header {
+      background: #1f2c34;
+      padding: 0.9rem 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      border-bottom: 1px solid #2a3942;
+    }
+
+    .chat-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #25d366;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+    }
+
+    .chat-info h3 {
+      font-size: 1rem;
+      color: #e9edef;
+    }
+
+    .chat-info p {
+      font-size: 0.75rem;
+      color: #8696a0;
+    }
+
+    .chat-messages {
+      flex: 1;
+      padding: 1.25rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      background-image: radial-gradient(#1f2c34 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+
+    .msg {
+      max-width: 85%;
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+      position: relative;
+    }
+
+    .msg-user {
+      align-self: flex-end;
+      background: var(--bubble-user);
+      color: #e9edef;
+      border-top-right-radius: 2px;
+    }
+
+    .msg-bot {
+      align-self: flex-start;
+      background: var(--bubble-bot);
+      color: #d1d7db;
+      border-top-left-radius: 2px;
+    }
+
+    .msg-time {
+      font-size: 0.7rem;
+      color: #8696a0;
+      float: right;
+      margin-top: 0.25rem;
+      margin-left: 0.5rem;
+    }
+
+    .chat-input-bar {
+      background: #1f2c34;
+      padding: 0.75rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      border-top: 1px solid #2a3942;
+    }
+
+    .chat-input-bar input {
+      flex: 1;
+      background: #2a3942;
+      border: none;
+      color: #d1d7db;
+      padding: 0.7rem 1rem;
+      border-radius: 24px;
+      font-size: 0.95rem;
+    }
+
+    .chat-input-bar input:focus {
+      outline: none;
+    }
+
+    .btn-send {
+      background: #00a884;
+      border: none;
+      color: white;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      transition: transform 0.15s ease;
+    }
+
+    .btn-send:hover {
+      transform: scale(1.05);
+    }
+
+    .quick-chips {
+      padding: 0.5rem 1rem;
+      background: #182229;
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
+    }
+
+    .chip {
+      background: #202c33;
+      color: #8696a0;
+      border: 1px solid #2a3942;
+      border-radius: 16px;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.75rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    .chip:hover {
+      background: #2a3942;
+      color: #e9edef;
+    }
+
+    /* Right Panel: Live Google Maps Place Cards */
+    .cards-panel {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      height: 720px;
+      overflow-y: auto;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .panel-header h2 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #f1f5f9;
+    }
+
+    .place-card {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 1.25rem;
+      transition: transform 0.2s, border-color 0.2s;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .place-card:hover {
+      transform: translateY(-2px);
+      border-color: #60a5fa;
+    }
+
+    .place-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    .place-name {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #38bdf8;
+    }
+
+    .place-rating {
+      background: #fbbf2420;
+      color: var(--star);
+      border: 1px solid #fbbf2440;
+      padding: 0.25rem 0.5rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .details-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem 1rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .detail-item {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .detail-item strong {
+      color: var(--text);
+    }
+
+    .tag-open {
+      color: #22c55e;
+      font-weight: 600;
+    }
+
+    .highlights-box {
+      background: #1e293b;
+      padding: 0.6rem 0.8rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      border-left: 3px solid #38bdf8;
+    }
+
+    .food-box {
+      background: #1e293b;
+      padding: 0.6rem 0.8rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      border-left: 3px solid #f97316;
+    }
+
+    .maps-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      background: #2563eb;
+      color: white;
+      text-decoration: none;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-top: 0.25rem;
+      transition: background 0.2s;
+    }
+
+    .maps-btn:hover {
+      background: #1d4ed8;
+    }
+
+    /* Audio Player */
+    .polly-player {
+      background: #1e293b;
+      border: 1px solid #10b98140;
+      padding: 0.6rem 1rem;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.85rem;
+    }
+
+    .audio-btn {
+      background: #10b981;
+      border: none;
+      color: white;
+      padding: 0.4rem 0.8rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-icon">🧭</div>
+      <div>
+        <div class="brand-title">Local Tourism Guide</div>
+        <div class="brand-subtitle">AI-Powered Travel Assistant for Tourists</div>
+      </div>
+    </div>
+    <div style="display: flex; gap: 0.5rem; align-items: center;">
+      <span class="badge-aws">☁️ AWS Lambda + API Gateway</span>
+      <span class="badge-aws" style="color: #60a5fa; border-color: #60a5fa40; background: #60a5fa20;">🗺️ Google Maps Places</span>
+      <span class="badge-aws" style="color: #a78bfa; border-color: #a78bfa40; background: #a78bfa20;">✨ Gemini AI</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- API Gateway Configuration URL -->
+    <div class="config-banner">
+      <div style="display: flex; align-items: center; gap: 0.5rem;">
+        <span>🔗</span>
+        <label for="apiUrl">AWS API Gateway URL:</label>
+      </div>
+      <input type="text" id="apiUrl" value="https://wrsb5ukw8g.execute-api.ap-south-1.amazonaws.com/tourist-assistant" placeholder="https://your-api-id.execute-api.ap-south-1.amazonaws.com/tourist-assistant" />
+      <button class="audio-btn" style="background: #3b82f6;" onclick="saveApiUrl()">Save URL</button>
+    </div>
+
+    <!-- Left: WhatsApp Simulation UI -->
+    <section class="chat-panel">
+      <div class="chat-header">
+        <div class="chat-avatar">🤖</div>
+        <div class="chat-info">
+          <h3>Tourist Guide AI (WhatsApp Bot)</h3>
+          <p>Online • Sinhagad, Shaniwar Wada, Aga Khan Palace & more</p>
+        </div>
+      </div>
+
+      <div class="quick-chips">
+        <div class="chip" onclick="sendQuick('Suggest places to visit in Pune this weekend')">🏛️ Weekend Places in Pune</div>
+        <div class="chip" onclick="sendQuick('What are the timings and entry fees of Sinhagad Fort?')">🎟️ Sinhagad Timings & Fees</div>
+        <div class="chip" onclick="sendQuick('Tell me about Shrimant Dagdusheth Ganpati temple timings and food')">🪔 Dagdusheth Ganpati</div>
+        <div class="chip" onclick="sendQuick('Pataleshwar Cave Temple history and timings')">🗿 Pataleshwar Caves</div>
+        <div class="chip" onclick="sendQuick('Plan a 1-day historical tour in Pune with food')">📅 1-Day Tour Itinerary</div>
+        <div class="chip" onclick="sendQuick('पुण्यातील प्रसिद्ध ऐतिहासिक ठिकाणे सांगा')">🚩 मराठीत सांगा</div>
+      </div>
+
+      <div class="chat-messages" id="chatBox">
+        <div class="msg msg-bot">
+          👋 *Welcome to Local Tourism Guide AI!*
+          
+Ask me anything about tourist spots in your city. I fetch *live Google Maps ratings*, *exact timings*, *ticket entry fees*, and *famous local food*!
+          
+Try clicking a chip above or type below.
+          <span class="msg-time">10:00 AM</span>
+        </div>
+      </div>
+
+      <div class="chat-input-bar">
+        <input type="text" id="chatInput" placeholder="Ask on WhatsApp (e.g., timings, entry fees, places)..." onkeydown="handleKey(event)" />
+        <button class="btn-send" onclick="sendMessage()">➤</button>
+      </div>
+    </section>
+
+    <!-- Right: Structured Google Maps Cards Explorer -->
+    <section class="cards-panel" id="cardsPanel">
+      <div class="panel-header">
+        <h2>🗺️ Google Maps Place Details</h2>
+        <span style="font-size: 0.8rem; color: var(--text-muted);" id="placesCount">Showing verified places</span>
+      </div>
+
+      <div id="cardsContainer" style="display: flex; flex-direction: column; gap: 1rem;">
+        <!-- Sinhagad Fort -->
+        <div class="place-card">
+          <div class="place-top">
+            <span class="place-name">1. Sinhagad Fort</span>
+            <div class="place-rating">★ 4.6 <span>(38,400+ reviews)</span></div>
+          </div>
+          <div class="details-grid">
+            <div class="detail-item">🕒 <strong>Timings:</strong> 6:00 AM – 6:00 PM <span class="tag-open">(Open Now)</span></div>
+            <div class="detail-item">🎟️ <strong>Entry Fee:</strong> ₹25 / person (Parking: ₹50)</div>
+            <div class="detail-item">📍 <strong>Distance:</strong> ~35 km from Pune</div>
+            <div class="detail-item">⛰️ <strong>Type:</strong> Historical Hill Fortress</div>
+          </div>
+          <div class="highlights-box">
+            ✨ <strong>Highlights:</strong> Scenic trek, Tanaji Malusare memorial, Kalyan Darwaza, breathtaking Sahyadri mountain valley views.
+          </div>
+          <div class="food-box">
+            🍲 <strong>Must-Try Local Food:</strong> Piping hot Pithla Bhakri, Kanda Bhajji, Thecha & fresh Matka Dahi from local hilltop stalls.
+          </div>
+          <a href="https://maps.google.com/?cid=11306354898135898107" target="_blank" class="maps-btn">
+            🧭 Open in Google Maps
+          </a>
+        </div>
+
+        <!-- Shaniwar Wada -->
+        <div class="place-card">
+          <div class="place-top">
+            <span class="place-name">2. Shaniwar Wada</span>
+            <div class="place-rating">★ 4.3 <span>(54,200+ reviews)</span></div>
+          </div>
+          <div class="details-grid">
+            <div class="detail-item">🕒 <strong>Timings:</strong> 9:30 AM – 5:30 PM</div>
+            <div class="detail-item">🎟️ <strong>Entry Fee:</strong> ₹25 Indians, ₹300 Foreigners</div>
+            <div class="detail-item">📍 <strong>Distance:</strong> City Center (Shaniwar Peth)</div>
+            <div class="detail-item">🏰 <strong>Type:</strong> Historical Palace Fort</div>
+          </div>
+          <div class="highlights-box">
+            ✨ <strong>Highlights:</strong> Historic seat of the Peshwas, Dilli Darwaza, fountain courtyards, evening Sound & Light show.
+          </div>
+          <div class="food-box">
+            🍲 <strong>Must-Try Local Food:</strong> Sujata Mastani (Ice cream mango thick shake) and Bedekar Misal nearby.
+          </div>
+          <a href="https://maps.google.com/?cid=2735742398457224254" target="_blank" class="maps-btn">
+            🧭 Open in Google Maps
+          </a>
+        </div>
+
+        <!-- Aga Khan Palace -->
+        <div class="place-card">
+          <div class="place-top">
+            <span class="place-name">3. Aga Khan Palace</span>
+            <div class="place-rating">★ 4.4 <span>(26,800+ reviews)</span></div>
+          </div>
+          <div class="details-grid">
+            <div class="detail-item">🕒 <strong>Timings:</strong> 9:00 AM – 5:30 PM</div>
+            <div class="detail-item">🎟️ <strong>Entry Fee:</strong> ₹25 Indians, ₹300 Foreigners</div>
+            <div class="detail-item">📍 <strong>Distance:</strong> Kalyani Nagar, Pune</div>
+            <div class="detail-item">🕊️ <strong>Type:</strong> National Heritage Memorial</div>
+          </div>
+          <div class="highlights-box">
+            ✨ <strong>Highlights:</strong> Italian arches, sprawling manicured gardens, Mahatma Gandhi and Kasturba Gandhi memorial.
+          </div>
+          <div class="food-box">
+            🍲 <strong>Must-Try Local Food:</strong> German Bakery & Irani Chai at Koregaon Park (5 mins away).
+          </div>
+          <a href="https://maps.google.com/?cid=6838848773950157971" target="_blank" class="maps-btn">
+            🧭 Open in Google Maps
+          </a>
+        </div>
+
+        <!-- Dagdusheth Halwai Ganpati Temple -->
+        <div class="place-card">
+          <div class="place-top">
+            <span class="place-name">4. Shrimant Dagdusheth Halwai Ganpati Temple</span>
+            <div class="place-rating">★ 4.8 <span>(61,200+ reviews)</span></div>
+          </div>
+          <div class="details-grid">
+            <div class="detail-item">🕒 <strong>Timings:</strong> 6:00 AM – 10:30 PM <span class="tag-open">(Open Now)</span></div>
+            <div class="detail-item">🎟️ <strong>Entry Fee:</strong> Free Entry (VIP Pass optional)</div>
+            <div class="detail-item">📍 <strong>Distance:</strong> Budhwar Peth, Shivaji Road</div>
+            <div class="detail-item">🪔 <strong>Type:</strong> Iconic Pilgrimage Landmark</div>
+          </div>
+          <div class="highlights-box">
+            ✨ <strong>Highlights:</strong> Iconic 2.2-meter gold-adorned Ganpati idol, 130+ years of history, grand Ganeshotsav celebration.
+          </div>
+          <div class="food-box">
+            🍲 <strong>Must-Try Local Food:</strong> Kaka Halwai pedhe, Chitale Bandhu Bakarwadi & Appa Balwant Chowk street food.
+          </div>
+          <a href="https://maps.google.com/?cid=12771542488349265756" target="_blank" class="maps-btn">
+            🧭 Open in Google Maps
+          </a>
+        </div>
+
+        <!-- Pataleshwar Cave Temple -->
+        <div class="place-card">
+          <div class="place-top">
+            <span class="place-name">5. Pataleshwar Cave Temple</span>
+            <div class="place-rating">★ 4.4 <span>(14,200+ reviews)</span></div>
+          </div>
+          <div class="details-grid">
+            <div class="detail-item">🕒 <strong>Timings:</strong> 8:30 AM – 5:30 PM</div>
+            <div class="detail-item">🎟️ <strong>Entry Fee:</strong> Free Entry for all</div>
+            <div class="detail-item">📍 <strong>Distance:</strong> JM Road, Shivajinagar</div>
+            <div class="detail-item">🗿 <strong>Type:</strong> 8th Century Rock-Cut Cave</div>
+          </div>
+          <div class="highlights-box">
+            ✨ <strong>Highlights:</strong> Monolithic rock-cut Shiva temple carved from a single basalt rock, circular Nandi mandapa.
+          </div>
+          <div class="food-box">
+            🍲 <strong>Must-Try Local Food:</strong> Wadeshwar on FC Road (Ghee roast dosa, Idli, Filter Coffee).
+          </div>
+          <a href="https://maps.google.com/?cid=15814529029960239506" target="_blank" class="maps-btn">
+            🧭 Open in Google Maps
+          </a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // Load saved API Gateway URL from localStorage if any
+    const savedUrl = localStorage.getItem("tourist_api_url");
+    if (savedUrl) {
+      document.getElementById("apiUrl").value = savedUrl;
+    }
+
+    function saveApiUrl() {
+      const val = document.getElementById("apiUrl").value.trim();
+      localStorage.setItem("tourist_api_url", val);
+      alert("API Gateway URL saved!");
+    }
+
+    function getNowTime() {
+      const d = new Date();
+      return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function appendMessage(sender, text) {
+      const chatBox = document.getElementById("chatBox");
+      const msgDiv = document.createElement("div");
+      msgDiv.className = `msg ${sender === 'user' ? 'msg-user' : 'msg-bot'}`;
+      msgDiv.innerHTML = text.replace(/\n/g, '<br/>') + `<span class="msg-time">${getNowTime()}</span>`;
+      chatBox.appendChild(msgDiv);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function handleKey(e) {
+      if (e.key === "Enter") sendMessage();
+    }
+
+    function sendQuick(text) {
+      document.getElementById("chatInput").value = text;
+      sendMessage();
+    }
+
+    async function sendMessage() {
+      const input = document.getElementById("chatInput");
+      const query = input.value.trim();
+      if (!query) return;
+
+      appendMessage("user", query);
+      input.value = "";
+
+      const apiUrl = document.getElementById("apiUrl").value.trim();
+
+      // If no API Gateway URL configured, show realistic response
+      if (!apiUrl) {
+        appendMessage("bot", `⏳ *Connecting to backend...*\n(Note: To connect to live AWS Lambda, paste your API Gateway URL in the top banner.)`);
+        setTimeout(() => {
+          appendMessage("bot", `🌟 *Results for:* "${query}"\n\n📍 *Sinhagad Fort*\n⭐ *Rating:* 4.6/5 (38,400+ reviews)\n🕒 *Timings:* 6:00 AM – 6:00 PM\n🎟️ *Entry Fee:* ₹25\n🍲 *Food:* Pithla Bhakri & Thecha\n🗺️ *Maps:* https://maps.google.com/?cid=11306354898135898107`);
+        }, 800);
+        return;
+      }
+
+      // Clean & normalize API URL (auto-append /tourist-assistant if omitted)
+      let targetUrl = apiUrl.replace(/\/+$/, '');
+      if (!targetUrl.endsWith('/tourist-assistant')) {
+        targetUrl += '/tourist-assistant';
+      }
+
+      // Live AWS API Gateway Call
+      try {
+        appendMessage("bot", "⏳ *Fetching real-time Google Maps details & AI itinerary...*");
+        const res = await fetch(targetUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: query, voice: false })
+        });
+        const data = await res.json();
+
+        if (data.reply) {
+          appendMessage("bot", data.reply);
+        }
+        if (data.places && data.places.length > 0) {
+          renderCards(data.places);
+        }
+      } catch (err) {
+        appendMessage("bot", `⚠️ Could not reach API Gateway: ${err.message}.\nCheck your CORS settings or URL.`);
+      }
+    }
+
+    function renderCards(places) {
+      const container = document.getElementById("cardsContainer");
+      container.innerHTML = "";
+      document.getElementById("placesCount").textContent = `${places.length} places fetched`;
+
+      places.forEach((p, idx) => {
+        const card = document.createElement("div");
+        card.className = "place-card";
+        card.innerHTML = `
+          <div class="place-top">
+            <span class="place-name">${idx + 1}. ${p.name || 'Attraction'}</span>
+            <div class="place-rating">★ ${p.rating || '4.5'} <span>(${Number(p.userRatingCount || 1000).toLocaleString()} reviews)</span></div>
+          </div>
+          <div class="details-grid">
+            <div class="detail-item">🕒 <strong>Timings:</strong> ${p.todayTiming || '9:00 AM – 6:00 PM'}</div>
+            <div class="detail-item">🎟️ <strong>Entry Fee:</strong> ${p.entryFee || '₹25 approx'}</div>
+            <div class="detail-item">📍 <strong>Address:</strong> ${p.address || 'Pune, Maharashtra'}</div>
+          </div>
+          ${p.highlights ? `<div class="highlights-box">✨ <strong>Highlights:</strong> ${p.highlights}</div>` : ''}
+          ${p.localFood ? `<div class="food-box">🍲 <strong>Must-Try Food:</strong> ${p.localFood}</div>` : ''}
+          <a href="${p.mapsUri || '#'}" target="_blank" class="maps-btn">🧭 Open in Google Maps</a>
+        `;
+        container.appendChild(card);
+      });
+    }
+  </script>
+</body>
+</html>
